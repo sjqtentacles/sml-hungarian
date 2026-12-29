@@ -90,6 +90,38 @@ struct
              end)
           instances
 
+      val () = section "large costs"
+      fun checkSolve name (expA, expC) f m =
+        let val (a, c) = f m handle _ => ([], ~1)
+        in checkIntList (name ^ ": assignment") (expA, a);
+           checkInt (name ^ ": cost") (expC, c)
+        end
+      val minInt32 = ~2147483647 - 1
+      val () = checkSolve "10^9 single" ([0], 1000000000)
+                 H.minCostAssignment [[1000000000]]
+      val () = checkSolve "reduced cost of 10^9" ([1,0], 1000000000)
+                 H.minCostAssignment [[0,1],[999999999,1000000001]]
+      val tied = [[500000000,~500000000],[500000000,~500000000]]
+      val (at, ct) = H.minCostAssignment tied handle _ => ([], ~1)
+      val () = check "equal rows: permutation" (isPermutation (at, 2))
+      val () = checkInt "equal rows: cost" (0, ct)
+      val deep = [[0,0,~900000000],[0,~900000000,0],[0,0,~900000000]]
+      val (ad, cd) = H.minCostAssignment deep handle _ => ([], ~1)
+      val () = check "deep potentials: permutation" (isPermutation (ad, 3))
+      val () = checkInt "deep potentials: cost" (~1800000000, cd)
+      val () = checkSolve "32-bit extremes, min" ([1,0], 0)
+                 H.minCostAssignment [[2147483647,0],[0,2147483647]]
+      val () = checkSolve "32-bit extremes, max" ([0,1], ~1)
+                 H.maxCostAssignment [[2147483647,minInt32],[minInt32,minInt32]]
+      val () = checkSolve "max of the least 32-bit int" ([0], minInt32)
+                 H.maxCostAssignment [[minInt32]]
+      (* partial sums pass 2^31, the total does not *)
+      val () = checkSolve "large partial sums" ([0,1,2], 2147483647)
+                 H.minCostAssignment
+                   [[2147483647,2147483647,2147483647],
+                    [2147483647,2147483647,2147483647],
+                    [2147483647,2147483647,~2147483647]]
+
       val () = section "maxBipartiteMatching: sizes + validity"
       val e1 = [(0,0),(0,1),(1,0),(2,2)]
       val m1 = H.maxBipartiteMatching { left = 3, right = 3, edges = e1 }
