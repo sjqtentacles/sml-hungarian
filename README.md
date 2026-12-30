@@ -13,7 +13,8 @@ and index labels are 0-based.
 
 - **`minCostAssignment` / `maxCostAssignment`** — O(n³) Hungarian algorithm on
   a square integer cost matrix; returns the column chosen for each row (a
-  permutation) and the total cost. Costs may be negative.
+  permutation) and the total cost. Costs may be negative and of any size;
+  `Overflow` is raised only if the total itself does not fit an `int`.
 - **`maxBipartiteMatching`** — Hopcroft-Karp maximum matching of an unweighted
   bipartite graph, returning the matched pairs.
 
@@ -96,14 +97,14 @@ examples/
   demo.sml        assignment + matching walkthrough
 test/
   harness.sml     shared assertion harness
-  test.sml        hand-verified optima + matching validity (49 checks)
+  test.sml        hand-verified optima + matching validity (65 checks)
   entry.sml / main.sml
 tools/polybuild   Poly/ML build wrapper
 ```
 
 ## Tests
 
-49 deterministic checks (integer arithmetic only). The cost matrix
+65 deterministic checks (integer arithmetic only). The cost matrix
 `[[4,1,3],[2,0,5],[3,2,2]]` has a unique min assignment `[1,0,2]` of cost 5 and
 a unique max assignment `[0,2,1]` of value 11; further hand-verified optima
 cover 1×1, 2×2, negative costs, a unique-optimum 3×3, and the non-square

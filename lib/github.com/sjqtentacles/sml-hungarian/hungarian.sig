@@ -21,7 +21,8 @@ sig
      of n rows of n ints). Returns (assignment, totalCost) where assignment is
      a list of length n: assignment[r] is the column assigned to row r (a
      permutation of 0..n-1), and totalCost is the sum of the chosen entries.
-     The empty matrix yields ([], 0). *)
+     The empty matrix yields ([], 0). Any `int` costs are accepted; Overflow
+     is raised only when totalCost itself does not fit an `int`. *)
   val minCostAssignment : int list list -> int list * int
 
   (* As above but maximizing the total cost. *)
